@@ -8,28 +8,17 @@ def test_ibs09r():
     assert msd.type == 'iBS09R'
     assert msd.battery == 3.27
     assert msd.range == 116
+    assert msd.counter == 0
+    assert msd.events.button is False
     assert msd.events.detect is False
-    payload = '0201061AFF2C0888BC470120AAAA74000000000000000000000042100000'
+    payload = '0201061AFF2C0888BC470120AAAA74000500000000000000000042100000'
     msd = PayloadParser.parse(payload).manufacturerData
     assert msd.type == 'iBS09R'
     assert msd.battery == 3.27
     assert msd.range == 116
+    assert msd.counter == 5
+    assert msd.events.button is False
     assert msd.events.detect is True
-
-
-def test_ibs09ps():
-    payload = '0201061AFF2C0888BC470120AAAA01000000000000000000000043100000'
-    msd = PayloadParser.parse(payload).manufacturerData
-    assert msd.type == 'iBS09PS'
-    assert msd.battery == 3.27
-    assert msd.counter == 1
-    assert msd.events.detect is True
-    payload = '0201061AFF2C0888BC470100AAAA00000000000000000000000043100000'
-    msd = PayloadParser.parse(payload).manufacturerData
-    assert msd.type == 'iBS09PS'
-    assert msd.battery == 3.27
-    assert msd.counter == 0
-    assert msd.events.detect is False
 
 
 def test_ibs09pir():
@@ -37,12 +26,23 @@ def test_ibs09pir():
     msd = PayloadParser.parse(payload).manufacturerData
     assert msd.type == 'iBS09PIR'
     assert msd.battery == 3.27
+    assert not hasattr(msd, 'counter')
+    assert msd.events.button is False
     assert msd.events.pir is True
     payload = '0201061AFF2C0888BCFA0000AAAAFFFF0000000000000000000044100000'
     msd = PayloadParser.parse(payload).manufacturerData
     assert msd.type == 'iBS09PIR'
     assert msd.battery == 2.50
+    assert not hasattr(msd, 'counter')
+    assert msd.events.button is False
     assert msd.events.pir is False
+    payload = '0201061AFF2C0888BC470111AAAA07000000000000000000000044100000'
+    msd = PayloadParser.parse(payload).manufacturerData
+    assert msd.type == 'iBS09PIR'
+    assert msd.battery == 3.27
+    assert msd.counter == 7
+    assert msd.events.button is True
+    assert msd.events.pir is True
 
 
 def test_ibs09ir():
@@ -51,6 +51,7 @@ def test_ibs09ir():
     assert msd.type == 'iBS09IR'
     assert msd.battery == 3.13
     assert msd.counter == 209
+    assert not hasattr(msd, 'value')
     assert msd.events.ir is True
     assert msd.events.button is False
     payload = '0201061AFF2C0888BC390101AAAAD0000000040000000000000047080000'
@@ -58,6 +59,7 @@ def test_ibs09ir():
     assert msd.type == 'iBS09IR'
     assert msd.battery == 3.13
     assert msd.counter == 208
+    assert not hasattr(msd, 'value')
     assert msd.events.ir is False
     assert msd.events.button is True
 
@@ -234,15 +236,15 @@ def test_ibs08q():
 
 
 def test_ibs08f():
-    # Battery 3.27V, button+fall+din, count 5, user=18
-    payload = '0201061AFF2C0888BC47014900000500000000000000000012004D000000'
+    # Battery 3.27V, button+din, count 5, user=18
+    payload = '0201061AFF2C0888BC47014100000500000000000000000012004D000000'
     msd = PayloadParser.parse(payload).manufacturerData
     assert msd.type == 'iBS08F'
     assert msd.battery == 3.27
     assert msd.counter == 5
     assert msd.user == 18
     assert msd.events.button is True
-    assert msd.events.fall is True
+    assert not hasattr(msd.events, 'fall')
     assert msd.events.din is True
     # Battery 3.00V, no event, count 0, user=0
     payload = '0201061AFF2C0888BC2C010000000000000000000000000000004D000000'
@@ -252,7 +254,7 @@ def test_ibs08f():
     assert msd.counter == 0
     assert msd.user == 0
     assert msd.events.button is False
-    assert msd.events.fall is False
+    assert not hasattr(msd.events, 'fall')
     assert msd.events.din is False
 
 
@@ -268,27 +270,33 @@ def test_ibs08b():
     assert msd.user == 51
     assert msd.events.button is True
     # Battery 3.00V, no button, temp 0.00C, humidity 50.0%, pressure 900.0hPa, user=0
-    payload = '0201061AFF2C0888BC2C010000000000D0B422000000000000004F000000'
+    payload = '0201061AFF2C0888BC2C01000000F401282300000000000000004F000000'
     msd = PayloadParser.parse(payload).manufacturerData
     assert msd.type == 'iBS08B'
     assert msd.battery == 3.00
     assert msd.temperature == 0.00
-    assert msd.humidity == 0.0
-    assert msd.pressure == 4628.8
+    assert msd.humidity == 50.0
+    assert msd.pressure == 900.0
     assert msd.user == 0
     assert msd.events.button is False
+    # Battery 3.00V, no button, pressure FFFF (not ready), unsigned user >= 0x8000 (0x9A3B)
+    payload = '0201061AFF2C0888BC2C01000000F401FFFF0000000000003B9A4F000000'
+    msd = PayloadParser.parse(payload).manufacturerData
+    assert msd.type == 'iBS08B'
+    assert not hasattr(msd, 'pressure')
+    assert msd.user == 0x9A3B
 
 
 def test_ibs09():
     # Battery 3.30V, button pressed, user=170
-    payload = '0201061AFF2C0888BC4A0101000000000000000000000000AA00540000'
+    payload = '0201061AFF2C0888BC4A0101000000000000000000000000AA0054000000'
     msd = PayloadParser.parse(payload).manufacturerData
     assert msd.type == 'iBS09'
     assert msd.battery == 3.30
     assert msd.user == 170
     assert msd.events.button is True
     # Battery 3.30V, no button, user=0
-    payload = '0201061AFF2C0888BC4A01000000000000000000000000000000540000'
+    payload = '0201061AFF2C0888BC4A0100000000000000000000000000000054000000'
     msd = PayloadParser.parse(payload).manufacturerData
     assert msd.type == 'iBS09'
     assert msd.battery == 3.30

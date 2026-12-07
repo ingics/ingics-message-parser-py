@@ -77,9 +77,22 @@ def test_ibs03p():
     def handler(data, index):
         msd = data.advertisement.manufacturerData
         assert msd.type == 'iBS03P'
+        assert not hasattr(msd, 'temperature')
         assert msd.temperatureExt == 20.02
+        assert not hasattr(msd.events, 'button')
         assert not hasattr(msd, 'humidity')
     MessageParser.parse(message, handler)
+
+    message2 = '$GPRP,607771FCD5F0,F008D1789294,-49,02010612FF0D0083BC2C0100BF0AD00A0000120A0600'
+
+    def handler2(data, index):
+        msd = data.advertisement.manufacturerData
+        assert msd.type == 'iBS03P'
+        assert msd.temperature == 27.51
+        assert msd.temperatureExt == 27.68
+        assert not hasattr(msd.events, 'button')
+        assert not hasattr(msd, 'humidity')
+    MessageParser.parse(message2, handler2)
 
 
 def test_ibs03gp():

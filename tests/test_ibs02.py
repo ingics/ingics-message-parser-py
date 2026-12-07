@@ -32,6 +32,19 @@ def test_ibs02pir():
         msd = data.advertisement.manufacturerData
         assert msd.type == 'iBS02PIR2'
         assert msd.battery == 3.3
+        assert not hasattr(msd, 'counter')
+        assert msd.events.pir is True
+    MessageParser.parse(message, handler)
+
+
+def test_ibs02pir_counter():
+    message = '$GPRP,607771FCD6FB,DB024BFC4863,-49,02010612FF0D0083BC4A0110AAAA0A00000001140000,1604900518'
+
+    def handler(data, index):
+        msd = data.advertisement.manufacturerData
+        assert msd.type == 'iBS02PIR2'
+        assert msd.battery == 3.3
+        assert msd.counter == 10
         assert msd.events.pir is True
     MessageParser.parse(message, handler)
 

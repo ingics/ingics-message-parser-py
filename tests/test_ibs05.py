@@ -56,39 +56,41 @@ def test_ibs05g():
     def handler(data, index):
         msd = data.advertisement.manufacturerData
         assert msd.type == 'iBS05G'
+        assert not hasattr(msd, 'counter')
         assert msd.events.moving is True
     MessageParser.parse(message, handler)
 
 
-def test_ibs05g_flip():
-    messages = {'data': [
-            '$GPRP,FD40E805B277,F008D1789200,-62,02010612FF2C0883BC3C012002FF000000003A0A1000',
-            '$GPRP,FDB69134E063,F008D1789200,-75,02010612FF2C0883BC3A0101F200000000003A0A1000',
-    ]}
+def test_ibs05g_counter():
+    message = '$GPRP,EAC653D3AA8C,CCB97E7361A4,-44,02010612FF2C0883BC4A0102AAAA05000000330A1000'
 
     def handler(data, index):
         msd = data.advertisement.manufacturerData
-        assert msd.type == 'iBS05G-Flip'
-        if index == 0:
-            assert msd.battery == 3.16
-            assert msd.events.button is False
-            assert msd.events.flip is True
-        elif index == 1:
-            assert msd.battery == 3.14
-            assert msd.events.button is True
-            assert msd.events.flip is False
-    MessageParser.parse(json.dumps(messages), handler)
-
-
-def test_ibs05co2():
-    message = '$GPRP,C8B629D6DAC3,F008D1789294,-35,02010612FF2C0883BC270100AAAA6804000034010000'
-
-    def handler(data, index):
-        msd = data.advertisement.manufacturerData
-        assert msd.type == 'iBS05CO2'
-        assert msd.co2 == 1128
-        assert not hasattr(msd, 'temperature')
+        assert msd.type == 'iBS05G'
+        assert msd.battery == 3.3
+        assert msd.counter == 5
+        assert msd.events.moving is True
+        assert msd.events.button is False
     MessageParser.parse(message, handler)
+
+
+def test_ibs05i():
+    message = '$RSPR,EB8C79A8F138,F008D1789200,-89,12FF2C0883BC350100AAAAFFFF000035030000,1639557006.811'
+
+    def handler(data, index):
+        msd = data.advertisement.manufacturerData
+        assert msd.type == 'iBS05i'
+        assert msd.battery == 3.09
+        assert msd.events.button is False
+    MessageParser.parse(message, handler)
+
+    message2 = '$RSPR,EB8C79A8F138,F008D1789200,-89,12FF2C0883BC350101AAAAFFFF000035030000,1639557006.811'
+
+    def handler2(data, index):
+        msd = data.advertisement.manufacturerData
+        assert msd.type == 'iBS05i'
+        assert msd.events.button is True
+    MessageParser.parse(message2, handler2)
 
 
 def test_ibs05rg():
