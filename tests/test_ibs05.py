@@ -61,17 +61,22 @@ def test_ibs05g():
     MessageParser.parse(message, handler)
 
 
-def test_ibs05g_counter():
-    message = '$GPRP,EAC653D3AA8C,CCB97E7361A4,-44,02010612FF2C0883BC4A0102AAAA05000000330A1000'
+def test_ibs05g_no_counter():
+    messages = [
+        '$GPRP,EAC653D3AA8C,CCB97E7361A4,-44,02010612FF2C0883BC4A0102AAAAFFFF0000330A1000',
+        '$GPRP,EAC653D3AA8C,CCB97E7361A4,-44,02010612FF2C0883BC4A0102AAAA05000000330A1000',
+    ]
 
     def handler(data, index):
         msd = data.advertisement.manufacturerData
         assert msd.type == 'iBS05G'
         assert msd.battery == 3.3
-        assert msd.counter == 5
+        assert not hasattr(msd, 'counter')
         assert msd.events.moving is True
         assert msd.events.button is False
-    MessageParser.parse(message, handler)
+
+    for message in messages:
+        MessageParser.parse(message, handler)
 
 
 def test_ibs05i():

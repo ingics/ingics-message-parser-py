@@ -267,7 +267,7 @@ class Msd:
         0x30: {'name': 'iBS05', 'fields': ['fieldDummy', 'fieldDummy', 'fieldUser'], 'events': ['button']},
         0x31: {'name': 'iBS05H', 'fields': ['fieldDummy', 'fieldCounter', 'fieldUser'], 'events': ['button', 'hall']},
         0x32: {'name': 'iBS05T', 'fields': ['fieldTemp', 'fieldDummy', 'fieldUser'], 'events': ['button']},
-        0x33: {'name': 'iBS05G', 'fields': ['fieldDummy', 'fieldCounter', 'fieldUser'], 'events': ['button', 'moving']},
+        0x33: {'name': 'iBS05G', 'fields': ['fieldDummy', 'fieldDummy', 'fieldUser'], 'events': ['button', 'moving']},
         0x35: {'name': 'iBS05i', 'fields': ['fieldDummy', 'fieldDummy', 'fieldUser'], 'events': ['button']},
         0x36: {'name': 'iBS06i', 'fields': ['fieldDummy', 'fieldDummy', 'fieldUser'], 'events': []},
         0x40: {'name': 'iBS06', 'fields': ['fieldDummy', 'fieldDummy', 'fieldUser'], 'events': []},
